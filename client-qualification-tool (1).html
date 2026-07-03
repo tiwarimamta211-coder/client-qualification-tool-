@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Qualification Tool | IncomeAIHub</title>
+<meta name="description" content="Free Client Qualification Tool - Score and qualify leads instantly with AI-powered analysis. Built for freelancers, agencies and sales teams.">
+
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg-void:#05070d;
+  --bg-panel:#0b0f1a;
+  --bg-panel-2:#0e1424;
+  --cyan:#00f6ff;
+  --cyan-dim:#0891a3;
+  --purple:#b14bff;
+  --purple-dim:#6b2fa3;
+  --green:#39ff8a;
+  --green-dim:#1d9c56;
+  --red:#ff3b5c;
+  --amber:#ffb84d;
+  --text-main:#dce8f5;
+  --text-dim:#7e93ab;
+  --border-glow:rgba(0,246,255,0.25);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  background:var(--bg-void);
+  color:var(--text-main);
+  font-family:'Rajdhani',sans-serif;
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+
+/* Scanline overlay */
+body::before{
+  content:"";
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background:repeating-linear-gradient(
+    to bottom,
+    rgba(0,246,255,0.02) 0px,
+    rgba(0,246,255,0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events:none;
+  z-index:9999;
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background:radial-gradient(circle at 50% 0%, rgba(177,75,255,0.08), transparent 60%);
+  pointer-events:none;
+  z-index:1;
+}
+
+.grid-bg{
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background-image:
+    linear-gradient(rgba(0,246,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,246,255,0.04) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+  z-index:0;
+}
+
+.wrapper{
+  position:relative;
+  z-index:2;
+  max-width:1300px;
+  margin:0 auto;
+  padding:20px;
+}
+
+/* HEADER */
+header{
+  text-align:center;
+  padding:30px 10px 20px;
+  border-bottom:1px solid var(--border-glow);
+  margin-bottom:25px;
+}
+
+.logo-tag{
+  font-family:'Share Tech Mono',monospace;
+  color:var(--green);
+  font-size:0.75rem;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+
+h1{
+  font-family:'Orbitron',sans-serif;
+  font-weight:900;
+  font-size:clamp(1.6rem,5vw,2.8rem);
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  text-shadow:0 0 30px rgba(0,246,255,0.3);
+  letter-spacing:1px;
+}
+
+.subtitle{
+  color:var(--text-dim);
+  font-size:0.95rem;
+  margin-top:8px;
+  font-weight:500;
+}
+
+.subtitle-hi{
+  color:var(--text-dim);
+  font-size:0.85rem;
+  margin-top:4px;
+  font-family:'Rajdhani',sans-serif;
+}
+
+/* AD SLOT */
+.ad-slot{
+  background:var(--bg-panel);
+  border:1px dashed var(--cyan-dim);
+  border-radius:8px;
+  padding:14px;
+  text-align:center;
+  color:var(--text-dim);
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.7rem;
+  letter-spacing:2px;
+  margin:20px 0;
+  min-height:90px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* TABS */
+.mode-tabs{
+  display:flex;
+  gap:10px;
+  margin-bottom:25px;
+  flex-wrap:wrap;
+}
+
+.mode-tab{
+  flex:1;
+  min-width:180px;
+  background:var(--bg-panel);
+  border:1px solid var(--border-glow);
+  color:var(--text-dim);
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  font-size:0.85rem;
+  padding:14px 16px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:all 0.25s ease;
+  text-align:center;
+  letter-spacing:0.5px;
+}
+
+.mode-tab.active{
+  background:linear-gradient(135deg, rgba(0,246,255,0.12), rgba(177,75,255,0.12));
+  border-color:var(--cyan);
+  color:var(--cyan);
+  box-shadow:0 0 20px rgba(0,246,255,0.15);
+}
+
+.mode-tab .lock{
+  color:var(--amber);
+  margin-left:6px;
+  font-size:0.75rem;
+}
+
+/* LAYOUT */
+.main-grid{
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:25px;
+  align-items:start;
+}
+
+@media (max-width:900px){
+  .main-grid{grid-template-columns:1fr;}
+}
+
+.panel{
+  background:linear-gradient(145deg, var(--bg-panel), var(--bg-panel-2));
+  border:1px solid var(--border-glow);
+  border-radius:14px;
+  padding:24px;
+  box-shadow:0 0 30px rgba(0,0,0,0.4), inset 0 0 60px rgba(0,246,255,0.02);
+  position:relative;
+}
+
+.panel-title{
+  font-family:'Orbitron',sans-serif;
+  font-size:1rem;
+  color:var(--cyan);
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  margin-bottom:18px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border-glow);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+/* FORM ELEMENTS */
+.field-group{margin-bottom:18px;}
+
+.field-group label{
+  display:block;
+  font-size:0.85rem;
+  color:var(--text-dim);
+  margin-bottom:6px;
+  font-weight:600;
+  letter-spacing:0.3px;
+}
+
+.field-group label .hi{
+  color:var(--purple);
+  font-size:0.78rem;
+  margin-left:6px;
+}
+
+input[type="text"], input[type="number"], select, textarea{
+  width:100%;
+  background:rgba(5,7,13,0.7);
+  border:1px solid rgba(0,246,255,0.2);
+  color:var(--text-main);
+  padding:11px 14px;
+  border-radius:8px;
+  font-family:'Rajdhani',sans-serif;
+  font-size:0.95rem;
+  font-weight:500;
+  outline:none;
+  transition:all 0.2s ease;
+}
+
+textarea{resize:vertical;min-height:110px;}
+
+input:focus, select:focus, textarea:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 12px rgba(0,246,255,0.25);
+}
+
+select{cursor:pointer;}
+select option{background:var(--bg-panel);color:var(--text-main);}
+
+.row-2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+@media (max-width:500px){
+  .row-2{grid-template-columns:1fr;}
+}
+
+.checkbox-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+@media (max-width:500px){
+  .checkbox-grid{grid-template-columns:1fr;}
+}
+
+.chip-check{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(5,7,13,0.5);
+  border:1px solid rgba(255,59,92,0.25);
+  border-radius:8px;
+  padding:9px 12px;
+  cursor:pointer;
+  font-size:0.83rem;
+  color:var(--text-dim);
+  transition:all 0.2s ease;
+}
+
+.chip-check:hover{border-color:var(--red);}
+
+.chip-check input{width:16px;height:16px;accent-color:var(--red);cursor:pointer;}
+
+.chip-check.checked{
+  background:rgba(255,59,92,0.08);
+  color:#ffb3c0;
+  border-color:var(--red);
+}
+
+/* BUTTONS */
+.btn{
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  font-size:0.9rem;
+  letter-spacing:1px;
+  padding:14px 24px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  transition:all 0.25s ease;
+  text-transform:uppercase;
+}
+
+.btn-primary{
+  background:linear-gradient(135deg, var(--cyan), var(--purple));
+  color:#04060b;
+  width:100%;
+  margin-top:8px;
+  box-shadow:0 0 25px rgba(0,246,255,0.25);
+}
+
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 35px rgba(0,246,255,0.4);
+}
+
+.btn-primary:active{transform:translateY(0);}
+
+.btn-secondary{
+  background:transparent;
+  border:1px solid var(--cyan-dim);
+  color:var(--cyan);
+  width:100%;
+  margin-top:10px;
+}
+
+.btn-secondary:hover{background:rgba(0,246,255,0.08);}
+
+.btn-small{
+  background:rgba(0,246,255,0.08);
+  border:1px solid var(--cyan-dim);
+  color:var(--cyan);
+  padding:8px 14px;
+  font-size:0.75rem;
+  border-radius:6px;
+}
+
+.btn-small:hover{background:rgba(0,246,255,0.15);}
+
+.btn-danger{
+  background:rgba(255,59,92,0.1);
+  border:1px solid var(--red);
+  color:var(--red);
+}
+
+/* RESULT PANEL */
+.result-placeholder{
+  text-align:center;
+  padding:60px 20px;
+  color:var(--text-dim);
+}
+
+.result-placeholder .icon{font-size:3rem;margin-bottom:14px;opacity:0.4;}
+
+.score-display{
+  text-align:center;
+  padding:10px 0 20px;
+}
+
+.score-ring{
+  width:170px;
+  height:170px;
+  margin:0 auto 16px;
+  position:relative;
+}
+
+.score-ring svg{transform:rotate(-90deg);}
+
+.score-ring .bg-circle{
+  fill:none;
+  stroke:rgba(255,255,255,0.06);
+  stroke-width:12;
+}
+
+.score-ring .progress-circle{
+  fill:none;
+  stroke-width:12;
+  stroke-linecap:round;
+  transition:stroke-dasharray 1s ease;
+}
+
+.score-num{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+}
+
+.score-num .num{
+  font-family:'Orbitron',sans-serif;
+  font-size:2.4rem;
+  font-weight:900;
+}
+
+.score-num .max{
+  font-size:0.75rem;
+  color:var(--text-dim);
+  font-family:'Share Tech Mono',monospace;
+}
+
+.lead-tag{
+  display:inline-block;
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  font-size:1rem;
+  padding:8px 22px;
+  border-radius:30px;
+  letter-spacing:1px;
+  margin-bottom:6px;
+}
+
+.tag-hot{background:rgba(57,255,138,0.12);color:var(--green);border:1px solid var(--green);box-shadow:0 0 20px rgba(57,255,138,0.2);}
+.tag-warm{background:rgba(255,184,77,0.12);color:var(--amber);border:1px solid var(--amber);box-shadow:0 0 20px rgba(255,184,77,0.2);}
+.tag-cold{background:rgba(255,59,92,0.12);color:var(--red);border:1px solid var(--red);box-shadow:0 0 20px rgba(255,59,92,0.2);}
+
+.lead-sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.75rem;
+  color:var(--text-dim);
+}
+
+/* breakdown bars */
+.breakdown{margin-top:20px;}
+
+.bd-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.bd-label{
+  flex:0 0 130px;
+  font-size:0.78rem;
+  color:var(--text-dim);
+}
+
+.bd-bar-track{
+  flex:1;
+  height:8px;
+  background:rgba(255,255,255,0.06);
+  border-radius:6px;
+  overflow:hidden;
+}
+
+.bd-bar-fill{
+  height:100%;
+  border-radius:6px;
+  transition:width 0.8s ease;
+}
+
+.bd-val{
+  flex:0 0 38px;
+  text-align:right;
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.78rem;
+  color:var(--cyan);
+}
+
+.flags-box{
+  margin-top:18px;
+  padding:14px;
+  border-radius:10px;
+  background:rgba(255,59,92,0.06);
+  border:1px solid rgba(255,59,92,0.25);
+}
+
+.flags-box.none{
+  background:rgba(57,255,138,0.06);
+  border-color:rgba(57,255,138,0.25);
+}
+
+.flags-box h4{
+  font-size:0.82rem;
+  color:var(--red);
+  margin-bottom:8px;
+  font-family:'Orbitron',sans-serif;
+}
+
+.flags-box.none h4{color:var(--green);}
+
+.flags-box ul{list-style:none;font-size:0.83rem;color:var(--text-main);}
+.flags-box li{padding:4px 0;}
+.flags-box li::before{content:"⚠ ";color:var(--red);}
+.flags-box.none li::before{content:"✓ ";color:var(--green);}
+
+.advice-box{
+  margin-top:16px;
+  padding:16px;
+  border-radius:10px;
+  background:rgba(0,246,255,0.05);
+  border-left:3px solid var(--cyan);
+  font-size:0.88rem;
+  line-height:1.6;
+}
+
+.advice-box strong{color:var(--cyan);}
+
+/* PREMIUM AI BOX */
+.premium-banner{
+  background:linear-gradient(135deg, rgba(177,75,255,0.12), rgba(0,246,255,0.08));
+  border:1px solid var(--purple);
+  border-radius:10px;
+  padding:14px 16px;
+  margin-bottom:18px;
+  font-size:0.82rem;
+  color:#e3c9ff;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.ai-result-box{
+  background:rgba(177,75,255,0.05);
+  border:1px solid rgba(177,75,255,0.3);
+  border-radius:10px;
+  padding:18px;
+  margin-top:16px;
+  font-size:0.9rem;
+  line-height:1.7;
+  white-space:pre-wrap;
+}
+
+.loading-dots{
+  display:flex;
+  gap:6px;
+  justify-content:center;
+  padding:30px 0;
+}
+
+.loading-dots span{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--cyan);
+  animation:pulse 1.2s infinite ease-in-out;
+}
+
+.loading-dots span:nth-child(2){animation-delay:0.2s;background:var(--purple);}
+.loading-dots span:nth-child(3){animation-delay:0.4s;background:var(--green);}
+
+@keyframes pulse{
+  0%,80%,100%{opacity:0.3;transform:scale(0.8);}
+  40%{opacity:1;transform:scale(1.2);}
+}
+
+/* LEAD TABLE (multi-lead manager) */
+.table-wrap{
+  overflow-x:auto;
+  margin-top:10px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:0.82rem;
+  min-width:600px;
+}
+
+th{
+  text-align:left;
+  padding:10px 12px;
+  color:var(--cyan);
+  font-family:'Orbitron',sans-serif;
+  font-size:0.7rem;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  border-bottom:1px solid var(--border-glow);
+}
+
+td{
+  padding:10px 12px;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  color:var(--text-main);
+}
+
+tr:hover td{background:rgba(0,246,255,0.03);}
+
+.badge{
+  font-size:0.7rem;
+  padding:3px 10px;
+  border-radius:20px;
+  font-weight:700;
+  font-family:'Orbitron',sans-serif;
+}
+
+.badge-hot{background:rgba(57,255,138,0.15);color:var(--green);}
+.badge-warm{background:rgba(255,184,77,0.15);color:var(--amber);}
+.badge-cold{background:rgba(255,59,92,0.15);color:var(--red);}
+
+.del-btn{
+  background:none;border:none;color:var(--red);cursor:pointer;font-size:1rem;
+}
+
+.empty-table{
+  text-align:center;
+  padding:30px;
+  color:var(--text-dim);
+  font-size:0.85rem;
+}
+
+/* API KEY MODAL */
+.modal-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(4px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  padding:20px;
+}
+
+.modal-overlay.show{display:flex;}
+
+.modal-box{
+  background:var(--bg-panel-2);
+  border:1px solid var(--purple);
+  border-radius:14px;
+  padding:28px;
+  max-width:480px;
+  width:100%;
+  box-shadow:0 0 50px rgba(177,75,255,0.3);
+}
+
+.modal-box h3{
+  font-family:'Orbitron',sans-serif;
+  color:var(--purple);
+  margin-bottom:12px;
+  font-size:1.1rem;
+}
+
+.modal-box p{
+  font-size:0.85rem;
+  color:var(--text-dim);
+  margin-bottom:16px;
+  line-height:1.6;
+}
+
+.modal-box input{margin-bottom:14px;}
+
+.modal-actions{display:flex;gap:10px;}
+.modal-actions .btn{margin-top:0;}
+
+/* HINDI GUIDE */
+.guide-section{
+  margin-top:35px;
+  background:var(--bg-panel);
+  border:1px solid var(--border-glow);
+  border-radius:14px;
+  padding:26px;
+}
+
+.guide-section h2{
+  font-family:'Orbitron',sans-serif;
+  color:var(--green);
+  font-size:1.2rem;
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.guide-section h3{
+  color:var(--cyan);
+  font-size:0.95rem;
+  margin:16px 0 8px;
+  font-family:'Orbitron',sans-serif;
+}
+
+.guide-section p, .guide-section li{
+  font-size:0.9rem;
+  color:var(--text-main);
+  line-height:1.7;
+  margin-bottom:6px;
+}
+
+.guide-section ul{padding-left:20px;}
+
+.guide-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-top:10px;
+}
+
+@media (max-width:700px){
+  .guide-grid{grid-template-columns:1fr;}
+}
+
+.guide-card{
+  background:rgba(0,246,255,0.04);
+  border:1px solid rgba(0,246,255,0.15);
+  border-radius:10px;
+  padding:14px;
+}
+
+.guide-card .tag{
+  font-family:'Orbitron',sans-serif;
+  font-size:0.78rem;
+  margin-bottom:6px;
+  display:block;
+}
+
+footer{
+  text-align:center;
+  padding:30px 10px;
+  color:var(--text-dim);
+  font-size:0.8rem;
+  margin-top:30px;
+  border-top:1px solid var(--border-glow);
+}
+
+footer a{color:var(--cyan);text-decoration:none;}
+
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:var(--bg-void);}
+::-webkit-scrollbar-thumb{background:var(--cyan-dim);border-radius:4px;}
+
+.hidden{display:none !important;}
+
+.toast{
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  background:var(--bg-panel-2);
+  border:1px solid var(--green);
+  color:var(--green);
+  padding:12px 20px;
+  border-radius:8px;
+  font-size:0.85rem;
+  font-family:'Share Tech Mono',monospace;
+  box-shadow:0 0 25px rgba(57,255,138,0.2);
+  z-index:2000;
+  transform:translateY(100px);
+  opacity:0;
+  transition:all 0.3s ease;
+}
+
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.error{border-color:var(--red);color:var(--red);}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<div class="wrapper">
+
+  <header>
+    <div class="logo-tag">⚡ IncomeAIHub Suite</div>
+    <h1>CLIENT QUALIFICATION TOOL</h1>
+    <p class="subtitle">Score every lead in 10 seconds. Stop wasting time on bad-fit clients.</p>
+    <p class="subtitle-hi">हर क्लाइंट को 10 सेकंड में स्कोर करें — गलत लीड्स पर समय बर्बाद करना बंद करें</p>
+  </header>
+
+  <div class="ad-slot">
+    AD SLOT — 728x90 / Responsive (Google AdSense)
+  </div>
+
+  <!-- MODE TABS -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" data-mode="quick">⚡ Quick Score <span style="font-size:0.7rem;">(Free)</span></button>
+    <button class="mode-tab" data-mode="ai">🤖 AI Deep Analysis <span class="lock">🔒 Premium</span></button>
+    <button class="mode-tab" data-mode="manager">📊 Lead Manager</button>
+  </div>
+
+  <!-- ============ QUICK SCORE MODE ============ -->
+  <div id="mode-quick" class="mode-panel">
+    <div class="main-grid">
+
+      <!-- INPUT PANEL -->
+      <div class="panel">
+        <div class="panel-title">📋 Client / Lead Details</div>
+
+        <div class="field-group">
+          <label>Client / Project Name <span class="hi">क्लाइंट का नाम</span></label>
+          <input type="text" id="q-name" placeholder="e.g. Rahul Sharma - E-commerce Website">
+        </div>
+
+        <div class="row-2">
+          <div class="field-group">
+            <label>Budget (INR) <span class="hi">बजट</span></label>
+            <input type="number" id="q-budget" placeholder="e.g. 25000">
+          </div>
+          <div class="field-group">
+            <label>Your Minimum Rate (INR) <span class="hi">आपकी न्यूनतम दर</span></label>
+            <input type="number" id="q-minrate" placeholder="e.g. 15000">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field-group">
+            <label>Project Clarity <span class="hi">प्रोजेक्ट स्पष्टता</span></label>
+            <select id="q-clarity">
+              <option value="3">Very clear brief / scope</option>
+              <option value="2">Somewhat clear, needs questions</option>
+              <option value="1">Vague, "just an idea"</option>
+              <option value="0">No idea what they want</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Timeline Expectation <span class="hi">समय सीमा</span></label>
+            <select id="q-timeline">
+              <option value="3">Reasonable / flexible</option>
+              <option value="2">Tight but doable</option>
+              <option value="1">Unrealistic ("by tomorrow")</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field-group">
+            <label>Communication So Far <span class="hi">संचार व्यवहार</span></label>
+            <select id="q-comm">
+              <option value="3">Prompt, respectful, professional</option>
+              <option value="2">Average, slow replies</option>
+              <option value="1">Rude / dismissive / ghosting</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Payment Terms Offered <span class="hi">पेमेंट शर्तें</span></label>
+            <select id="q-payment">
+              <option value="3">Advance / milestone payment ok</option>
+              <option value="2">Full payment after delivery only</option>
+              <option value="1">"Pay after I see results / exposure"</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Industry Fit (with your niche) <span class="hi">आपकी एक्सपर्टीज़ से मैच</span></label>
+          <select id="q-niche">
+            <option value="2">Perfectly matches my niche/skills</option>
+            <option value="1">Somewhat related</option>
+            <option value="0">Completely outside my skillset</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>🚩 Red Flags Observed <span class="hi">चेतावनी संकेत (जो लागू हो टिक करें)</span></label>
+          <div class="checkbox-grid" id="flags-container">
+            <label class="chip-check"><input type="checkbox" value="lowball" data-flag> Lowballing / haggling hard</label>
+            <label class="chip-check"><input type="checkbox" value="scope" data-flag> Asking for free sample work</label>
+            <label class="chip-check"><input type="checkbox" value="urgent" data-flag> Excessive urgency / pressure</label>
+            <label class="chip-check"><input type="checkbox" value="vague_pay" data-flag> Vague about payment</label>
+            <label class="chip-check"><input type="checkbox" value="badmouth" data-flag> Badmouths past freelancers</label>
+            <label class="chip-check"><input type="checkbox" value="noinfo" data-flag> No company/profile info</label>
+            <label class="chip-check"><input type="checkbox" value="changes" data-flag> Already asking "unlimited revisions"</label>
+            <label class="chip-check"><input type="checkbox" value="contract" data-flag> Refuses written agreement</label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="calcBtn">🔍 Calculate Qualification Score</button>
+      </div>
+
+      <!-- RESULT PANEL -->
+      <div class="panel" id="resultPanel">
+        <div class="panel-title">📈 Qualification Result</div>
+        <div class="result-placeholder" id="resultPlaceholder">
+          <div class="icon">🎯</div>
+          <p>Fill the form and click "Calculate" to see<br>this client's qualification score.</p>
+          <p style="margin-top:10px;font-size:0.8rem;">फॉर्म भरें और स्कोर देखें</p>
+        </div>
+        <div id="resultContent" class="hidden"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ AI DEEP ANALYSIS MODE ============ -->
+  <div id="mode-ai" class="mode-panel hidden">
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-title">🤖 AI Deep Analysis (Claude-Powered)</div>
+        <div class="premium-banner">
+          ⚡ Premium Feature: Paste the client's actual message/brief below. Claude AI will analyze tone, hidden red flags, negotiation leverage and give you a Hinglish verdict + suggested reply strategy.
+        </div>
+
+        <div class="field-group">
+          <label>Paste Client's Message / Brief / Chat <span class="hi">क्लाइंट का मैसेज पेस्ट करें</span></label>
+          <textarea id="ai-message" placeholder="e.g. Hi, I need a website for my business. Budget is tight around 5k but I can give you great exposure and future projects if this works out well. Need it by this weekend..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <label>Your Service / Niche <span class="hi">आपकी सर्विस</span></label>
+          <input type="text" id="ai-niche" placeholder="e.g. Web Development, Graphic Design, Content Writing">
+        </div>
+
+        <button class="btn btn-primary" id="aiAnalyzeBtn">🤖 Run AI Analysis</button>
+        <p style="font-size:0.72rem;color:var(--text-dim);margin-top:10px;text-align:center;">Uses your Claude API key · Processed securely in your browser</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">🧠 AI Verdict</div>
+        <div id="aiResultPlaceholder" class="result-placeholder">
+          <div class="icon">🤖</div>
+          <p>Paste a client message and run analysis<br>to get AI-powered insights.</p>
+        </div>
+        <div id="aiLoading" class="hidden">
+          <div class="loading-dots"><span></span><span></span><span></span></div>
+          <p style="text-align:center;color:var(--text-dim);font-size:0.85rem;">AI analyzing client message... क्लाइंट का विश्लेषण हो रहा है...</p>
+        </div>
+        <div id="aiResultBox" class="ai-result-box hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LEAD MANAGER MODE ============ -->
+  <div id="mode-manager" class="mode-panel hidden">
+    <div class="panel">
+      <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>📊 Saved Leads <span class="hi" style="color:var(--purple);font-size:0.78rem;">सेव की गई लीड्स</span></span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-small" id="exportBtn">⬇ Export CSV</button>
+          <button class="btn-small btn-danger" id="clearAllBtn">🗑 Clear All</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Score</th>
+              <th>Status</th>
+              <th>Budget</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="leadsTableBody">
+          </tbody>
+        </table>
+        <div id="emptyTableMsg" class="empty-table hidden">कोई लीड सेव नहीं है — Quick Score टैब में स्कोर कैलकुलेट करके "Save Lead" करें</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-slot">
+    AD SLOT — 336x280 / Responsive (Google AdSense)
+  </div>
+
+  <!-- HINDI USAGE GUIDE -->
+  <div class="guide-section">
+    <h2>📘 उपयोग गाइड (How to Use This Tool)</h2>
+
+    <p>यह Client Qualification Tool आपको हर नए क्लाइंट या लीड को सेकंडों में स्कोर करने में मदद करता है, ताकि आप समय बर्बाद करने वाले या रेड-फ्लैग क्लाइंट्स से पहले ही बच सकें।</p>
+
+    <h3>1️⃣ Quick Score (Free) — कैसे इस्तेमाल करें</h3>
+    <ul>
+      <li>क्लाइंट की बेसिक जानकारी भरें — बजट, टाइमलाइन, कम्युनिकेशन व्यवहार</li>
+      <li>जो भी रेड फ्लैग्स आपको दिखे (जैसे free sample मांगना, हद से ज्यादा बार्गेनिंग) उन्हें टिक करें</li>
+      <li>"Calculate Qualification Score" पर क्लिक करें</li>
+      <li>आपको 0-100 स्कोर, HOT/WARM/COLD टैग और detailed breakdown मिलेगा</li>
+    </ul>
+
+    <h3>2️⃣ AI Deep Analysis (Premium) — कैसे इस्तेमाल करें</h3>
+    <ul>
+      <li>क्लाइंट का असली मैसेज या ब्रीफ कॉपी-पेस्ट करें</li>
+      <li>अपनी सर्विस/निच बताएं</li>
+      <li>"Run AI Analysis" दबाएं — Claude AI टोन, छुपे हुए red flags और negotiation strategy analyze करेगा</li>
+      <li>आपको Hinglish में पूरा verdict और reply suggestion मिलेगा</li>
+    </ul>
+
+    <h3>3️⃣ Lead Manager — कैसे इस्तेमाल करें</h3>
+    <ul>
+      <li>हर बार जब आप Quick Score कैलकुलेट करते हैं, "Save Lead" बटन से उसे टेबल में सेव करें</li>
+      <li>सभी लीड्स एक जगह दिखेंगी — स्कोर, स्टेटस और बजट के साथ</li>
+      <li>CSV एक्सपोर्ट करके Excel/Google Sheets में भी देख सकते हैं</li>
+    </ul>
+
+    <h3>🎯 स्कोर कैसे समझें</h3>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <span class="tag" style="color:var(--green);">🟢 HOT LEAD (70-100)</span>
+        <p style="font-size:0.82rem;">तुरंत फॉलो-अप करें — यह क्लाइंट सीरियस है, बजट सही है और रिस्क कम है।</p>
+      </div>
+      <div class="guide-card">
+        <span class="tag" style="color:var(--amber);">🟡 WARM LEAD (40-69)</span>
+        <p style="font-size:0.82rem;">संभावना है पर सावधानी से आगे बढ़ें — पहले स्पष्टीकरण और शर्तें तय करें।</p>
+      </div>
+      <div class="guide-card">
+        <span class="tag" style="color:var(--red);">🔴 COLD LEAD (0-39)</span>
+        <p style="font-size:0.82rem;">रिस्क ज़्यादा है — समय बचाने के लिए politely decline करना बेहतर रहेगा।</p>
+      </div>
+    </div>
+
+    <h3>💡 प्रो टिप</h3>
+    <p>हर नए इन्क्वायरी को Quick Score से चेक करने की आदत बनाएं। इससे आप महीने में दर्जनों घंटे बचा सकते हैं जो गलत-फिट क्लाइंट्स के पीछे चले जाते थे।</p>
+  </div>
+
+  <footer>
+    Built with ⚡ by IncomeAIHub — Tools for Indian Freelancers & Creators<br>
+    <a href="#" id="privacyLink">Privacy Policy</a> · <a href="#" id="aboutLink">About</a>
+  </footer>
+
+</div>
+
+<!-- API KEY MODAL -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal-box">
+    <h3>🔑 Connect Claude API Key</h3>
+    <p>AI Deep Analysis ke liye apna Anthropic Claude API key enter karein. Yeh key sirf aapke browser mein save hoti hai, kisi server par nahi jaati.</p>
+    <input type="text" id="apiKeyInput" placeholder="sk-ant-...">
+    <p style="font-size:0.75rem;">API key nahi hai? <a href="https://console.anthropic.com/" target="_blank" style="color:var(--cyan);">console.anthropic.com</a> par free signup karein.</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelApiBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveApiBtn">Save & Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CLIENT QUALIFICATION TOOL — Core Logic
+   ============================================================ */
+
+const toast = (msg, isError=false) => {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', isError);
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+};
+
+/* ---------- MODE SWITCHING ---------- */
+const modeTabs = document.querySelectorAll('.mode-tab');
+const modePanels = {
+  quick: document.getElementById('mode-quick'),
+  ai: document.getElementById('mode-ai'),
+  manager: document.getElementById('mode-manager')
+};
+
+modeTabs.forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    modeTabs.forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    Object.values(modePanels).forEach(p=>p.classList.add('hidden'));
+    modePanels[tab.dataset.mode].classList.remove('hidden');
+    if(tab.dataset.mode === 'manager') renderLeadsTable();
+  });
+});
+
+/* ---------- RED FLAG CHIPS VISUAL TOGGLE ---------- */
+document.querySelectorAll('[data-flag]').forEach(cb=>{
+  cb.addEventListener('change', ()=>{
+    cb.closest('.chip-check').classList.toggle('checked', cb.checked);
+  });
+});
+
+/* ---------- SCORING ENGINE (Rule-Based, Free Tier) ---------- */
+function calculateScore(){
+  const name = document.getElementById('q-name').value.trim() || 'Unnamed Lead';
+  const budget = parseFloat(document.getElementById('q-budget').value) || 0;
+  const minRate = parseFloat(document.getElementById('q-minrate').value) || 0;
+  const clarity = parseInt(document.getElementById('q-clarity').value);
+  const timeline = parseInt(document.getElementById('q-timeline').value);
+  const comm = parseInt(document.getElementById('q-comm').value);
+  const payment = parseInt(document.getElementById('q-payment').value);
+  const niche = parseInt(document.getElementById('q-niche').value);
+  const flags = Array.from(document.querySelectorAll('[data-flag]:checked')).map(cb=>cb.value);
+
+  // ---- Budget Score (0-25) ----
+  let budgetScore = 0;
+  let budgetRatio = minRate > 0 ? budget / minRate : 1;
+  if(minRate === 0){
+    budgetScore = budget > 0 ? 18 : 8;
+  } else if(budgetRatio >= 1.5){
+    budgetScore = 25;
+  } else if(budgetRatio >= 1.0){
+    budgetScore = 20;
+  } else if(budgetRatio >= 0.7){
+    budgetScore = 10;
+  } else {
+    budgetScore = 2;
+  }
+
+  // ---- Clarity Score (0-15) scaled from 0-3 ----
+  const clarityScore = Math.round((clarity/3)*15);
+
+  // ---- Timeline Score (0-12) scaled from 1-3 ----
+  const timelineScore = Math.round((timeline/3)*12);
+
+  // ---- Communication Score (0-15) scaled from 1-3 ----
+  const commScore = Math.round((comm/3)*15);
+
+  // ---- Payment Terms Score (0-15) scaled from 1-3 ----
+  const paymentScore = Math.round((payment/3)*15);
+
+  // ---- Niche Fit Score (0-10) scaled from 0-2 ----
+  const nicheScore = Math.round((niche/2)*10);
+
+  // ---- Red Flag Penalty (subtract up to 40) ----
+  const flagPenalty = Math.min(flags.length * 6, 40);
+
+  let rawScore = budgetScore + clarityScore + timelineScore + commScore + paymentScore + nicheScore - flagPenalty;
+  rawScore = Math.max(0, Math.min(100, rawScore));
+
+  let status, statusClass, ringColor;
+  if(rawScore >= 70){ status='HOT LEAD 🔥'; statusClass='hot'; ringColor='var(--green)'; }
+  else if(rawScore >= 40){ status='WARM LEAD ⚡'; statusClass='warm'; ringColor='var(--amber)'; }
+  else { status='COLD LEAD ❄'; statusClass='cold'; ringColor='var(--red)'; }
+
+  return {
+    name, budget, score: rawScore, status, statusClass, ringColor, flags,
+    breakdown: [
+      {label:'Budget Fit', val:budgetScore, max:25},
+      {label:'Project Clarity', val:clarityScore, max:15},
+      {label:'Timeline', val:timelineScore, max:12},
+      {label:'Communication', val:commScore, max:15},
+      {label:'Payment Terms', val:paymentScore, max:15},
+      {label:'Niche Fit', val:nicheScore, max:10}
+    ]
+  };
+}
+
+const flagLabels = {
+  lowball:'Client is lowballing / haggling aggressively',
+  scope:'Asked for free sample/test work upfront',
+  urgent:'Excessive urgency or pressure tactics',
+  vague_pay:'Vague or evasive about payment terms',
+  badmouth:'Badmouthed previous freelancers/vendors',
+  noinfo:'No verifiable company or profile info',
+  changes:'Already demanding unlimited free revisions',
+  contract:'Refuses to sign a written agreement'
+};
+
+function adviceFor(result){
+  if(result.statusClass === 'hot'){
+    return "Yeh lead strong hai! Jaldi follow-up karein aur ek clear proposal/quote bhejen. Advance payment ya milestone terms confirm kar lein before starting.";
+  } else if(result.statusClass === 'warm'){
+    return "Potential hai lekin risk bhi hai. Pehle ek discovery call/chat karein, scope aur budget clearly clarify karein, aur written agreement zaroor lein before kaam shuru karne ke.";
+  } else {
+    return "Risk zyada hai is lead mein. Agar aapke paas behtar leads available hain, toh politely decline kar dena better rahega. Agar continue karna hai, toh full advance payment aur clear written scope ke bina kaam shuru na karein.";
+  }
+}
+
+function renderResult(result){
+  document.getElementById('resultPlaceholder').classList.add('hidden');
+  const content = document.getElementById('resultContent');
+  content.classList.remove('hidden');
+
+  const circumference = 2 * Math.PI * 75;
+  const dash = (result.score/100) * circumference;
+
+  let flagsHtml;
+  if(result.flags.length === 0){
+    flagsHtml = `<div class="flags-box none"><h4>No Red Flags Detected</h4><ul><li>Client profile looks clean so far</li></ul></div>`;
+  } else {
+    flagsHtml = `<div class="flags-box"><h4>${result.flags.length} Red Flag(s) Detected</h4><ul>${result.flags.map(f=>`<li>${flagLabels[f]}</li>`).join('')}</ul></div>`;
+  }
+
+  content.innerHTML = `
+    <div class="score-display">
+      <div class="score-ring">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle class="bg-circle" cx="85" cy="85" r="75"></circle>
+          <circle class="progress-circle" cx="85" cy="85" r="75"
+            stroke="${result.ringColor}"
+            stroke-dasharray="${dash} ${circumference}"></circle>
+        </svg>
+        <div class="score-num">
+          <div class="num" style="color:${result.ringColor}">${result.score}</div>
+          <div class="max">/ 100</div>
+        </div>
+      </div>
+      <div class="lead-tag tag-${result.statusClass}">${result.status}</div>
+      <div class="lead-sub">${result.name}</div>
+    </div>
+
+    <div class="breakdown">
+      ${result.breakdown.map(b=>`
+        <div class="bd-row">
+          <div class="bd-label">${b.label}</div>
+          <div class="bd-bar-track"><div class="bd-bar-fill" style="width:${(b.val/b.max)*100}%;background:${result.ringColor}"></div></div>
+          <div class="bd-val">${b.val}/${b.max}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    ${flagsHtml}
+
+    <div class="advice-box"><strong>Advice (सुझाव):</strong><br>${adviceFor(result)}</div>
+
+    <button class="btn btn-secondary" id="saveLeadBtn">💾 Save This Lead</button>
+  `;
+
+  document.getElementById('saveLeadBtn').addEventListener('click', ()=>saveLead(result));
+}
+
+document.getElementById('calcBtn').addEventListener('click', ()=>{
+  const result = calculateScore();
+  renderResult(result);
+});
+
+/* ---------- LEAD MANAGER (localStorage) ---------- */
+function getLeads(){
+  try{
+    return JSON.parse(localStorage.getItem('cqt_leads') || '[]');
+  }catch(e){ return []; }
+}
+
+function saveLead(result){
+  const leads = getLeads();
+  leads.unshift({
+    name: result.name,
+    score: result.score,
+    status: result.statusClass,
+    budget: result.budget,
+    date: new Date().toLocaleDateString('en-IN')
+  });
+  localStorage.setItem('cqt_leads', JSON.stringify(leads));
+  toast('✅ Lead saved! Check Lead Manager tab.');
+}
+
+function renderLeadsTable(){
+  const leads = getLeads();
+  const tbody = document.getElementById('leadsTableBody');
+  const emptyMsg = document.getElementById('emptyTableMsg');
+
+  if(leads.length === 0){
+    tbody.innerHTML = '';
+    emptyMsg.classList.remove('hidden');
+    return;
+  }
+  emptyMsg.classList.add('hidden');
+
+  tbody.innerHTML = leads.map((l, idx)=>`
+    <tr>
+      <td>${l.name}</td>
+      <td>${l.score}/100</td>
+      <td><span class="badge badge-${l.status}">${l.status.toUpperCase()}</span></td>
+      <td>₹${l.budget.toLocaleString('en-IN')}</td>
+      <td>${l.date}</td>
+      <td><button class="del-btn" data-idx="${idx}" title="Delete">🗑</button></td>
+    </tr>
+  `).join('');
+
+  tbody.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const leads = getLeads();
+      leads.splice(parseInt(btn.dataset.idx), 1);
+      localStorage.setItem('cqt_leads', JSON.stringify(leads));
+      renderLeadsTable();
+      toast('Lead removed');
+    });
+  });
+}
+
+document.getElementById('clearAllBtn').addEventListener('click', ()=>{
+  if(confirm('Saare leads delete karna hai? (Cannot be undone)')){
+    localStorage.removeItem('cqt_leads');
+    renderLeadsTable();
+    toast('All leads cleared');
+  }
+});
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const leads = getLeads();
+  if(leads.length === 0){ toast('No leads to export', true); return; }
+  let csv = 'Client Name,Score,Status,Budget,Date\n';
+  leads.forEach(l=>{
+    csv += `"${l.name}",${l.score},${l.status},${l.budget},${l.date}\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'client_leads_export.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('CSV exported!');
+});
+
+/* ---------- AI DEEP ANALYSIS (Premium - Claude API) ---------- */
+const API_KEY_STORAGE = 'cqt_claude_api_key';
+
+function getApiKey(){
+  return localStorage.getItem(API_KEY_STORAGE) || '';
+}
+
+const apiModal = document.getElementById('apiModal');
+
+document.getElementById('cancelApiBtn').addEventListener('click', ()=>{
+  apiModal.classList.remove('show');
+});
+
+document.getElementById('saveApiBtn').addEventListener('click', ()=>{
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if(!key){ toast('Please enter a valid API key', true); return; }
+  localStorage.setItem(API_KEY_STORAGE, key);
+  apiModal.classList.remove('show');
+  toast('API key saved!');
+  runAiAnalysis();
+});
+
+document.getElementById('aiAnalyzeBtn').addEventListener('click', ()=>{
+  const msg = document.getElementById('ai-message').value.trim();
+  if(!msg){ toast('Please paste the client message first', true); return; }
+
+  if(!getApiKey()){
+    document.getElementById('apiKeyInput').value = '';
+    apiModal.classList.add('show');
+    return;
+  }
+  runAiAnalysis();
+});
+
+async function runAiAnalysis(){
+  const msg = document.getElementById('ai-message').value.trim();
+  const niche = document.getElementById('ai-niche').value.trim() || 'freelance services';
+  const apiKey = getApiKey();
+
+  if(!msg){ toast('Please paste the client message first', true); return; }
+  if(!apiKey){ toast('API key required', true); return; }
+
+  document.getElementById('aiResultPlaceholder').classList.add('hidden');
+  document.getElementById('aiResultBox').classList.add('hidden');
+  document.getElementById('aiLoading').classList.remove('hidden');
+
+  const prompt = `Tum ek expert client-qualification analyst ho jo Indian freelancers/agencies ki madad karte ho. Niche client message ko analyze karo aur Hinglish mein (Hindi + English mix, jaisa Indian freelancers bolte hain) ek structured verdict do.
+
+Freelancer ki service/niche: ${niche}
+
+Client ka message:
+"""
+${msg}
+"""
+
+Apna response is structure mein do (plain text, no markdown symbols jaise # ya *):
+
+TONE ANALYSIS:
+(client ka tone professional hai ya nahi, 2-3 lines)
+
+RED FLAGS:
+(koi bhi warning signs bullet style mein, agar nahi hain toh "Koi major red flag nahi mila" likho)
+
+NEGOTIATION LEVERAGE:
+(freelancer ke paas kitna negotiation power hai is deal mein, 2-3 lines)
+
+VERDICT: 
+(ek single line mein HOT, WARM, ya COLD lead bolo aur kyu)
+
+SUGGESTED REPLY STRATEGY:
+(client ko kaise reply karna chahiye, 3-4 lines mein concrete advice)`;
+
+  try{
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if(!response.ok){
+      const errData = await response.json().catch(()=>({}));
+      throw new Error(errData?.error?.message || `API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const textBlocks = data.content.filter(c=>c.type==='text').map(c=>c.text).join('\n');
+
+    document.getElementById('aiLoading').classList.add('hidden');
+    const box = document.getElementById('aiResultBox');
+    box.classList.remove('hidden');
+    box.textContent = textBlocks;
+
+  } catch(err){
+    document.getElementById('aiLoading').classList.add('hidden');
+    document.getElementById('aiResultPlaceholder').classList.remove('hidden');
+    toast('AI Error: ' + err.message, true);
+  }
+}
+
+/* ---------- INIT ---------- */
+renderLeadsTable();
+</script>
+
+</body>
+</html>
